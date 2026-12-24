@@ -1,0 +1,11 @@
+ALLOY - CREDITS
+Instrument, artwork and the six synth sources (Choir Ah, Super Saw, Pulse Lead, FM Keys, Vapor Pad, Chip Square): ECHOSCAPE.
+
+Acoustic sources are edited from recordings released under CC0 1.0 (public domain):
+- VSCO 2 Community Edition, Versilian Studios: Soft Piano, Strings, Flute, Harp
+  https://github.com/sgossner/VSCO-2-CE
+- Versilian Community Sample Library: Kalimba, Glass
+  https://github.com/sgossner/VCSL
+CC0 text: https://creativecommons.org/publicdomain/zero/1.0/
+
+Built with the MPC Plugin SDK (MIT), inMusic. Not affiliated with or endorsed by Akai Professional or Arturia.

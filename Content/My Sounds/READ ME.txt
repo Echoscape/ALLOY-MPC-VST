@@ -1,0 +1,1 @@
+Put your own WAV files here (one file = one sound), or a folder of WAVs named by note, like C2.wav, C3.wav.

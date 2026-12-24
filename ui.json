@@ -1,0 +1,652 @@
+{
+ "kit": {
+  "theme": "lime",
+  "accent": "ff8fd66a"
+ },
+ "qlinkGroups": "columns",
+ "style": {
+  "background": "ff0b0d10",
+  "accent": "ffffc76b",
+  "text": "fff4efe2",
+  "muted": "ffb9b4a4"
+ },
+ "mpe": {
+  "page": "ARP"
+ },
+ "pages": [
+  {
+   "name": "MAIN",
+   "background": "page_main.png",
+   "art": [
+    {
+     "image": "portal.png",
+     "x": 372,
+     "y": 68,
+     "w": 536,
+     "h": 336,
+     "param": "Morph",
+     "frames": 16
+    }
+   ],
+   "controls": [
+    {
+     "param": "A Sound",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "B Sound",
+     "widget": "knob"
+    },
+    {
+     "param": "Time",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Color",
+     "widget": "knob"
+    },
+    {
+     "param": "FX A",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "FX B",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay",
+     "widget": "knob"
+    },
+    {
+     "param": "Morph",
+     "widget": "fader"
+    },
+    {
+     "param": "Motion",
+     "widget": "fader"
+    },
+    {
+     "param": "Reverb",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "LAYER A",
+   "background": "page_a.png",
+   "controls": [
+    {
+     "param": "A Sound",
+     "widget": "knob"
+    },
+    {
+     "param": "A Shape",
+     "widget": "knob"
+    },
+    {
+     "param": "A Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "A Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "A Sample",
+     "widget": "fader"
+    },
+    {
+     "param": "A Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "A Reso",
+     "widget": "knob"
+    },
+    {
+     "param": "A Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "A Engine",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "A Octave",
+     "widget": "knob"
+    },
+    {
+     "param": "A Start",
+     "widget": "knob"
+    },
+    {
+     "param": "A Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "A Synth",
+     "widget": "fader"
+    },
+    {
+     "param": "A Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "A Root",
+     "widget": "knob"
+    },
+    {
+     "param": "A Release",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "LAYER B",
+   "background": "page_b.png",
+   "controls": [
+    {
+     "param": "B Sound",
+     "widget": "knob"
+    },
+    {
+     "param": "B Shape",
+     "widget": "knob"
+    },
+    {
+     "param": "B Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "B Attack",
+     "widget": "fader"
+    },
+    {
+     "param": "B Sample",
+     "widget": "fader"
+    },
+    {
+     "param": "B Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "B Reso",
+     "widget": "knob"
+    },
+    {
+     "param": "B Decay",
+     "widget": "fader"
+    },
+    {
+     "param": "B Engine",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "B Octave",
+     "widget": "knob"
+    },
+    {
+     "param": "B Start",
+     "widget": "knob"
+    },
+    {
+     "param": "B Sustain",
+     "widget": "fader"
+    },
+    {
+     "param": "B Synth",
+     "widget": "fader"
+    },
+    {
+     "param": "B Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "B Root",
+     "widget": "knob"
+    },
+    {
+     "param": "B Release",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "MOTION",
+   "background": "page_motion.png",
+   "controls": [
+    {
+     "param": "LFO Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "LFO>Cutoff",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "LFO Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Env Time",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "LFO Sync",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Env>Morph",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "LFO>Morph",
+     "widget": "knob"
+    },
+    {
+     "param": "Env>Cutoff",
+     "widget": "knob"
+    },
+    "empty",
+    "empty"
+   ]
+  },
+  {
+   "name": "LINKS",
+   "background": "page_links.png",
+   "controls": [
+    {
+     "param": "Link 1",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 1",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 5",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 5",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 2",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 2",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 6",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 6",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 3",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 3",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 7",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 7",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 4",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 4",
+     "widget": "knob"
+    },
+    {
+     "param": "Link 8",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Amount 8",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "ARP",
+   "background": "page_arp.png",
+   "controls": [
+    {
+     "param": "Arp",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Pattern",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Step Morph",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Arp Mode",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Chip Chord",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Step Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    },
+    {
+     "param": "Arp Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Gate",
+     "widget": "knob"
+    },
+    {
+     "param": "Arp Hold",
+     "widget": "switch"
+    },
+    {
+     "param": "Wheel>Morph",
+     "widget": "knob"
+    },
+    {
+     "param": "Arp Octaves",
+     "widget": "knob"
+    },
+    {
+     "param": "Arp Swing",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "LFO>Pitch",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "FX",
+   "background": "page_fx.png",
+   "controls": [
+    {
+     "param": "A FX Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Delay",
+     "widget": "knob"
+    },
+    {
+     "param": "Reverb",
+     "widget": "knob"
+    },
+    {
+     "param": "B FX Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "FX A",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Rev Size",
+     "widget": "knob"
+    },
+    {
+     "param": "FX B",
+     "widget": "knob"
+    },
+    {
+     "param": "A Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Feedback",
+     "widget": "knob"
+    },
+    {
+     "param": "Rev Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "B Level",
+     "widget": "fader"
+    },
+    {
+     "param": "A Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "B Pan",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "MATRIX",
+   "background": "page_matrix.png",
+   "controls": [
+    {
+     "param": "Mod 1 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 1 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 1 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO 2 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 2 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 2 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 2 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO 2 Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod 3 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 3 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 3 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO 2 Sync",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 4 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 4 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 4 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Matrix Depth",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "MATRIX 2",
+   "background": "page_matrix2.png",
+   "controls": [
+    {
+     "param": "Mod 5 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 5 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 5 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod 6 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 6 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 6 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Env Time",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod 7 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 7 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 7 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Morph",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod 8 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 8 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod 8 Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Matrix Depth",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

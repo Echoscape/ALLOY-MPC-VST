@@ -1,0 +1,19 @@
+{
+  "name": "Alloy",
+  "manufacturer": "ECHOSCAPE",
+  "version": "1.2.0",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "EsAy",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "supportsMPE": true,
+  "file32": "VST/alloy-arm32.so",
+  "file64": "VST/alloy-arm64.so",
+  "description": "Alloy: a hybrid instrument that melts two sounds into one. Real instruments or your own samples on one side, synths on the other, and a Morph control in between.",
+  "author": "ECHOSCAPE",
+  "url": "https://www.thumpermusic.us/",
+  "license": "MIT (code and artwork); bundled recordings are CC0, see CREDITS.txt"
+}
