@@ -11,6 +11,7 @@
 #include "dsp/tempo.h"
 #include "dsp/voice.h"
 #include "params.h"
+#include "mpce_pads.h"
 #include "sampler.h"
 #include "engines.h"
 #include "fx.h"
@@ -48,14 +49,14 @@ class Alloy : public mpc::Plugin
     {
         SideSet s[2]; float color, motion, lfoMorph, lfoCut, lfoPitch, envCoef, envMorph, envCut, glide, wheel;
         int linkT[8]; float linkA[8]; bool mpe, pressOn, slideOn; int pressD, slideD; float pressA, slideA;
-        int rowS[kRows], rowD[kRows]; float rowA[kRows]; bool matrix;
+        int rowS[kRows], rowD[kRows]; float rowA[kRows]; bool matrix, pads; int padD[4]; float padA[4];
     } c_{};
 
 public:
     static mpc::PluginInfo makeInfo()
     {
         mpc::PluginInfo i; i.name = "Alloy"; i.vendor = "ECHOSCAPE"; i.uniqueId = MPC_FOURCC('E', 's', 'A', 'y');
-        i.version = 1200; i.isInstrument = true; i.numInputs = 0; i.numOutputs = 2; return i;
+        i.version = 1300; i.isInstrument = true; i.numInputs = 0; i.numOutputs = 2; return i;
     }
     Alloy() : mpc::Plugin(makeInfo())
     {
@@ -64,10 +65,10 @@ public:
         addPresets(*this);
         mpc::MpeOptions o; o.destinations = {"Morph", "Color", "Level", "Vibrato", "Shape"};
         o.slideDest = dMorph; o.slideDepth = 50; o.pressDest = dColor; o.pressDepth = 40;
-        enableMpe(o);
+        enableMpe(o); pad_ = addPads(*this);
         Tables::get(); sine(); WavetableSine::lookup(0);
         lib_ = scanLibrary();
-        worker_ = std::thread([this] { while (!quit_.load()) { std::this_thread::sleep_for(std::chrono::milliseconds(12)); loadWanted(); } });
+        worker_ = std::thread([this] { while (!quit_.load()) { std::this_thread::sleep_for(std::chrono::milliseconds(12)); loadWanted(); showPads(); } });
     }
     ~Alloy() override
     {
@@ -89,6 +90,15 @@ public:
             loadedIdx_[s] = idx; loadedRoot_[s] = root;
             delete pending_[s].exchange(snd.release());       // a newer choice replaces one not picked up yet
         }
+    }
+    // The pad picture and readouts are parameters the plugin moves itself, so the MPC must be told, off the audio thread.
+    void showPads()
+    {
+        if (++showTick_ < 3) return;                         // about 28 times a second
+        showTick_ = 0; const bool on = getBool(pad_ + ppOn); const int k = shCorner_.load();
+        auto put = [this](int i, float v) { if (std::fabs(get(i) - v) > 0.5f) { set(i, v); notifyHostParameterChanged(i); } };
+        put(pad_ + ppCorner, (float)(!on ? psOff : k < 0 ? psReady : psTL + k));
+        put(pad_ + ppX, on ? shX_.load() * 100 : 0); put(pad_ + ppY, on ? shY_.load() * 100 : 0); put(pad_ + ppPress, on ? shPress_.load() * 100 : 0);
     }
     void takePending()     // audio thread
     {
@@ -118,7 +128,7 @@ public:
             for (int s = 0; s < 2; ++s) { Layer& l = v.s[s]; l.env.reset(); l.f[0].reset(); l.f[1].reset(); l.playing = false; l.z = nullptr; l.gl = l.gr = 0; v.lastL[s] = v.lastR[s] = v.tailL[s] = v.tailR[s] = 0; }
             v.press.snap(0); v.slide.snap(0);
         }
-        alloc_.reset(); arp_.reset(); lfo_.reset(); lfo2_.reset(); std::memset(gm_, 0, sizeof(gm_)); newest_ = 0; for (int k = 0; k < kRows; ++k) amt_[k] = get(pMAmt + k) * get(pMDepth) * 1e-4f; ctl_.reset(); mpeIn_.reset(); for (auto& f : fx_) f.reset(); delay_.reset(); verb_.reset();
+        alloc_.reset(); arp_.reset(); lfo_.reset(); lfo2_.reset(); std::memset(gm_, 0, sizeof(gm_)); newest_ = 0; for (int k = 0; k < kRows; ++k) amt_[k] = get(pMAmt + k) * get(pMDepth) * 1e-4f; ctl_.reset(); mpeIn_.reset(); pads_.reset(); for (int k = 0; k < 4; ++k) padAmt_[k] = get(pad_ + ppAmt + k) * 0.01f; for (auto& f : fx_) f.reset(); delay_.reset(); verb_.reset();
         std::memset(polyAt_, 0, sizeof(polyAt_)); morph_.snap(get(pMorph) * 0.01f); vol_.snap(dbToGain(get(pVolume)));
     }
 
@@ -150,6 +160,10 @@ public:
     }
     bool formatValue(int i, float v, std::string& out) override
     {
+        if (i == pad_ + ppX)        // the raw bend too: it shows what the pads really send
+        {
+            char t[32]; std::snprintf(t, sizeof(t), "%d%% (%.2f)", (int)std::lround(v), shBend_.load()); out = t; return true;
+        }
         for (int s = 0; s < 2; ++s)
         {
             const int b = s ? pB : pA;
@@ -197,6 +211,7 @@ public:
             pos += n;
         }
         while (e < ctx.numMidiEvents) midi(ctx.midi[e++], arpOn, hold);
+        shCorner_ = pads_.shownCorner(); shX_ = pads_.shownX(); shY_ = pads_.shownY(); shBend_ = pads_.shownBend(); shPress_ = c_.pads ? mpeIn_.pressure(pads_.shownChannel()) : 0;
     }
 
 private:
@@ -218,8 +233,11 @@ private:
         c_.envCoef = std::exp(-1.0f / (get(pEnvTime) * 0.001f * 0.35f * sr_)); c_.envMorph = get(pEnvMorph) * 0.01f; c_.envCut = get(pEnvCut) * 0.05f;
         c_.glide = get(pGlide); c_.wheel = get(pWheel) * 0.01f; alloc_.setBendRange((float)getInt(pBend));
         for (int k = 0; k < 8; ++k) { c_.linkT[k] = getInt(pLink + k); c_.linkA[k] = c_.linkT[k] == lOff ? 0.0f : get(pLinkAmt + k) * 0.01f; }
-        const mpc::MpeSettings m = mpe(); const mpc::MpePerformance pf = mpePerformance(); mpeIn_.setSettings(m);
-        c_.mpe = m.enabled; c_.pressOn = pf.pressOn; c_.slideOn = pf.slideOn; c_.pressD = pf.pressDest; c_.slideD = pf.slideDest; c_.pressA = pf.pressDepth; c_.slideA = pf.slideDepth;
+        mpc::MpeSettings m = mpe(); c_.pads = getBool(pad_ + ppOn); if (c_.pads) m.enabled = true;   // one switch: the pads need per-note input
+        pads_.set(c_.pads, getInt(pad_ + ppStyle) == 1); for (int k = 0; k < 4; ++k) { c_.padD[k] = getInt(pad_ + ppDst + k); c_.padA[k] = get(pad_ + ppAmt + k) * 0.01f; }
+        const mpc::MpePerformance pf = mpePerformance(); mpeIn_.setSettings(m);
+        c_.mpe = m.enabled; c_.pressOn = pf.pressOn; c_.slideOn = pf.slideOn && !c_.pads;   // the corners own the position
+        c_.pressD = pf.pressDest; c_.slideD = pf.slideDest; c_.pressA = pf.pressDepth; c_.slideA = pf.slideDepth;
         for (Voice& v : v_) { v.glide.setTime(c_.glide, sr_ / kQ); v.press.setTime(15, sr_ / kQ); v.slide.setTime(15, sr_ / kQ); }
         morph_.setTarget(get(pMorph) * 0.01f); vol_.setTarget(dbToGain(get(pVolume)));
         const float depth = get(pMDepth) * 0.01f; c_.matrix = false;
@@ -242,14 +260,21 @@ private:
         if (ctx.transport.playing && ctx.transport.ppqValid) l.syncToPpq(ctx.transport.ppqPos);
     }
     // ---- modulation matrix: every row adds source x amount to its destination, separately for each note
+    // pad pressure for a note: its own channel with MPE; with only the corners switched on, a track without MPE still works
+    float press(const Voice& v) const
+    {
+        const float plain = std::max(polyAt_[v.note & 127], ctl_.aftertouch());
+        return !c_.mpe ? plain : c_.pads ? std::max(mpeIn_.pressure(v.ch), plain) : mpeIn_.pressure(v.ch);
+    }
     void matrix(const Voice& v, float* M) const
     {
         for (int i = 0; i < kNumMDst; ++i) M[i] = 0;
-        if (!c_.matrix) return;
+        if (c_.pads) for (int k = 0; k < 4; ++k) M[c_.padD[k]] += pads_.weight(v.ch, k) * padAmt_[k];
+        if (!c_.matrix) { M[dOff] = 0; return; }
         float src[kNumMSrc];
         src[mOff] = 0; src[mLfo1] = lfoV_; src[mLfo2] = lfo2V_; src[mModEnv] = v.menv; src[mEnvA] = v.s[0].env.level(); src[mEnvB] = v.s[1].env.level();
         src[mVel] = v.vel; src[mKey] = (v.note - 60) / 36.0f; src[mRandom] = v.rnd; src[mAlt] = v.alt; src[mWheel] = ctl_.modWheel();
-        src[mPress] = c_.mpe ? mpeIn_.pressure(v.ch) : std::max(polyAt_[v.note & 127], ctl_.aftertouch()); src[mSlide] = c_.mpe ? mpeIn_.slide(v.ch) * 2 - 1 : 0;
+        src[mPress] = press(v); src[mSlide] = c_.mpe ? mpeIn_.slide(v.ch) * 2 - 1 : 0;
         for (int k = 0; k < kRows; ++k) M[c_.rowD[k]] += src[c_.rowS[k]] * amt_[k];
         M[dOff] = 0;
     }
@@ -258,9 +283,9 @@ private:
     // ---- notes -----------------------------------------------------------------------------------------------------
     void midi(const mpc::MidiEvent& ev, bool arpOn, bool hold)
     {
-        if (mpeIn_.handle(ev)) { alloc_.setPitchBendNormalised(mpeIn_.masterBend()); return; }
-        if (ev.isNoteOn()) { polyAt_[ev.note()] = 0; if (arpOn) arp_.press(ev.note(), ev.velocity(), ev.channel(), hold); else on(ev.note(), ev.velocity(), ev.channel(), 0); }
-        else if (ev.isNoteOff()) { if (arpOn) arp_.release(ev.note(), hold); else { const int i = alloc_.noteOff(ev.note(), c_.mpe ? ev.channel() : -1); if (i >= 0) off(i); } }
+        if (mpeIn_.handle(ev)) { const int ch = ev.channel(); pads_.move(ch, mpeIn_.settings().isNoteChannel(ch) ? mpeIn_.bend(ch) : 0, mpeIn_.slide(ch)); alloc_.setPitchBendNormalised(mpeIn_.masterBend()); return; }
+        if (ev.isNoteOn()) { pads_.noteOn(ev.channel()); polyAt_[ev.note()] = 0; if (arpOn) arp_.press(ev.note(), ev.velocity(), ev.channel(), hold); else on(ev.note(), ev.velocity(), ev.channel(), 0); }
+        else if (ev.isNoteOff()) { pads_.noteOff(ev.channel()); if (arpOn) arp_.release(ev.note(), hold); else { const int i = alloc_.noteOff(ev.note(), c_.mpe ? ev.channel() : -1); if (i >= 0) off(i); } }
         else if (ev.isAllNotesOff()) { arp_.nHeld = 0; arpSilence(); alloc_.allNotesOff([this](int i) { off(i); }); }
         else if (ev.status() == 0xA0) polyAt_[ev.data[1] & 127] = ev.data[2] / 127.0f;
         else if (ev.isController() && ev.controller() == cc::Sustain) { ctl_.handle(ev); alloc_.setSustain(ev.controllerValue() >= 64, [this](int i) { off(i); }); }
@@ -350,6 +375,8 @@ private:
         const float depth = c_.motion * std::max(0.0f, 1.0f + 2.0f * (link(lLfoDepth, m0) + gm_[dL1Depth]));
         lfo *= depth; lfoV_ = lfo; lfo2V_ = lfo2;
         const float sm = 1.0f - std::exp(-(float)n / (0.012f * sr_)); for (int k = 0; k < kRows; ++k) amt_[k] += sm * (c_.rowA[k] - amt_[k]);   // automation moves smoothly
+        for (int k = 0; k < 4; ++k) padAmt_[k] += sm * (c_.padA[k] - padAmt_[k]);
+        pads_.advance(n / sr_);
         matrix(v_[newest_], gm_);           // whole-plugin destinations follow the latest note
         const float decay = std::exp(-(float)n / (0.004f * sr_));
         for (int vi = 0; vi < kVoices; ++vi)
@@ -362,13 +389,13 @@ private:
             }
             if (!v.active()) continue;
             // per-note expression: MPE when it is on, otherwise pad pressure
-            const float pr = c_.mpe ? mpeIn_.pressure(v.ch) : std::max(polyAt_[v.note & 127], ctl_.aftertouch());
+            const float pr = press(v);
             v.press.setTarget(c_.pressOn ? pr : 0); v.slide.setTarget(c_.mpe && c_.slideOn ? mpeIn_.slide(v.ch) * 2 - 1 : 0);
             const float p = v.press.process() * c_.pressA, sl = v.slide.process() * c_.slideA;
             float ex[5] = {0}; ex[clamp(c_.pressD, 0, 4)] += p; ex[clamp(c_.slideD, 0, 4)] += sl;
             v.menv *= std::pow(c_.envCoef, (float)n); matrix(v, v.M); const float* M = v.M;
             const float m = clamp(m0 + v.ofs + lfo * c_.lfoMorph * 0.5f + v.menv * c_.envMorph + ex[dMorph] + M[dMor], 0.0f, 1.0f);
-            const float note = v.glide.process() + alloc_.bendSemitones() + (c_.mpe ? mpeIn_.bendSemitones(v.ch) : 0) + lfo * c_.lfoPitch + ex[dVibrato] * std::sin(vibPh_) * 0.6f + 12.0f * M[dPitch];
+            const float note = v.glide.process() + alloc_.bendSemitones() + (c_.mpe && !c_.pads ? mpeIn_.bendSemitones(v.ch) : 0) + lfo * c_.lfoPitch + ex[dVibrato] * std::sin(vibPh_) * 0.6f + 12.0f * M[dPitch];
             const float lvl = (0.35f + 0.65f * v.vel * v.vel) * clamp(1.0f + ex[dLevel], 0.0f, 2.0f);
             for (int s = 0; s < 2; ++s)
             {
@@ -423,6 +450,8 @@ private:
     SideFx fx_[2]; StereoDelay delay_; Reverb verb_; float sr_ = 44100, bpm_ = 120, vibPh_ = 0, polyAt_[128] = {0}; bool arpWas_ = false, holdWas_ = false;
     std::vector<Entry> lib_; std::string missing_[2]; std::mutex loadMx_; std::thread worker_; std::atomic<bool> quit_{false};
     std::atomic<Sound*> pending_[2] = {{nullptr}, {nullptr}}, trash_[2] = {{nullptr}, {nullptr}}; Sound* cur_[2] = {nullptr, nullptr};
+    int pad_ = 0, showTick_ = 0; MpcePads pads_; float padAmt_[4] = {0, 0, 0, 0};
+    std::atomic<int> shCorner_{-1}; std::atomic<float> shX_{0}, shY_{0}, shPress_{0}, shBend_{0};
     int loadedIdx_[2] = {-1, -1}, loadedRoot_[2] = {-1, -1}, swapT_[2] = {2, 2}; float swapG_[2] = {1, 1};
 };
 

@@ -3,7 +3,7 @@
 import json, os, zipfile
 P=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); N='ECHOSCAPE - VST - Alloy'; B=os.path.join(P,'build',N); O=os.path.join(P,'dist'); os.makedirs(O,exist_ok=True)
 G={'Gen1':('arm32','file64','MPC X, X SE, Live, Live II, One, One+, Key 61, Key 37 and Force'),'Gen2':('arm64','file32','MPC Live III, XL, One Gen 2 and Key 37 Gen 2')}
-HOW="""ALLOY 1.2 by ECHOSCAPE - {g} build
+HOW="""ALLOY 1.3 by ECHOSCAPE - {g} build
 For: {who}
 Needs: MPC OS 3.10.1 or later
 
@@ -23,9 +23,14 @@ Copy WAVs into: {n}/Content/My Sounds
 MORPHING FROM THE PADS
 ARP page > MPE button > MPE On. Slide a finger on an MPCe pad to morph that note; press harder to brighten it.
 Without MPE, pad pressure brightens and the mod wheel morphs.
+
+PAD CORNERS (MPC Live III and XL, the MPCs with MPCe pads)
+PADS page > MPCe Pads On. Each corner of every pad then does its own job, and the page shows the corner you hit.
+Hit keeps the corner you struck. Slide blends between corners as your finger moves.
+MPE must also be on for the track. On other MPCs leave it Off: nothing else changes.
 """
 for g,(arch,drop,who) in G.items():
-    with zipfile.ZipFile(os.path.join(O,'Alloy-1.2-MPC-%s.zip'%g),'w',zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(os.path.join(O,'Alloy-1.3-MPC-%s.zip'%g),'w',zipfile.ZIP_DEFLATED) as z:
         for r,_,fs in os.walk(B):
             for f in sorted(fs):
                 full=os.path.join(r,f); rel=os.path.join(N,os.path.relpath(full,B))
@@ -33,7 +38,7 @@ for g,(arch,drop,who) in G.items():
                 if rel==os.path.join(N,'plugin.json'): j=json.load(open(full)); j.pop(drop,None); z.writestr(rel,json.dumps(j,indent=2)); continue
                 z.write(full,rel)
         z.writestr('INSTALL.txt',HOW.format(g=g,who=who,n=N)); z.write(os.path.join(P,'CREDITS.txt'),'CREDITS.txt'); z.write(os.path.join(P,'CREDITS.txt'),N+'/CREDITS.txt')
-with zipfile.ZipFile(os.path.join(O,'Alloy-1.2-source.zip'),'w',zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile(os.path.join(O,'Alloy-1.3-source.zip'),'w',zipfile.ZIP_DEFLATED) as z:
     for r,ds,fs in os.walk(P):
         ds[:]=[d for d in ds if d not in('build','dist','.git','__pycache__')]
         for f in fs: z.write(os.path.join(r,f),os.path.join('Alloy',os.path.relpath(os.path.join(r,f),P)))
