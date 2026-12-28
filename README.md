@@ -12,8 +12,8 @@ Get the zip for your MPC from **[Releases](../../releases)**:
 
 | File | For |
 | --- | --- |
-| `Alloy-1.2-MPC-Gen2.zip` | MPC Live III, XL, One Gen 2, Key 37 Gen 2 |
-| `Alloy-1.2-MPC-Gen1.zip` | MPC X, X SE, Live, Live II, One, One+, Key 61, Key 37, Force |
+| `Alloy-1.3-MPC-Gen2.zip` | MPC Live III, XL, One Gen 2, Key 37 Gen 2 |
+| `Alloy-1.3-MPC-Gen1.zip` | MPC X, X SE, Live, Live II, One, One+, Key 61, Key 37, Force |
 
 ## Install
 
@@ -29,6 +29,7 @@ Updating? If you added WAVs to `Content/My Sounds`, save them first and put them
 - **Links.** Morph can move up to eight other settings at the same time.
 - **Modulation matrix.** Eight rows of source, destination and amount, worked out separately for every note.
 - **Per-note morphing.** With MPE on, slide a finger on an MPCe pad to morph that note; press to brighten it.
+- **MPCe pad corners.** On MPCs with MPCe pads, each corner of a pad can do its own job. One switch turns it on or off.
 - **Arpeggiator** with chip-style patterns, one-finger chip chords, and steps that move Morph.
 - **Effects.** One per side (chorus, drive, crush, phaser, flutter), plus ping-pong delay and reverb.
 - **12 sounds and 36 presets**, plus room for 83 of your own sounds.
@@ -37,7 +38,7 @@ Updating? If you added WAVs to `Content/My Sounds`, save them first and put them
 
 ![Modulation matrix](images/matrix.png)
 
-Pick a **Source**, where it **Goes to**, and an **Amount** from -100 to 100 %. Press the MATRIX key again for rows 5-8.
+Pick where the movement comes **from** on the left and where it goes **to** on the right, and a cable joins them. Drag along the cable to set how much, from -100 to 100 %: gold pushes up, violet pulls down, and a thicker cable does more. Press the MATRIX key again for the same rows as knobs, with Matrix Depth and LFO 2.
 
 | Sources | Destinations |
 | --- | --- |
@@ -47,6 +48,20 @@ Pick a **Source**, where it **Goes to**, and an **Amount** from -100 to 100 %. P
 
 Every amount is a normal parameter, so the MPC can record and automate it. **Matrix Depth** scales all eight rows at once. *Random* and *Alternate* give each note its own value.
 Destinations shared by the whole plugin (effects and LFOs) follow the latest note.
+
+## MPCe pad corners
+
+![Pad corners](images/pads.png)
+
+For the MPC Live III and MPC XL. On the **PADS** page, turn **MPCe Pads** on and choose what each corner does and how much.
+
+- **Hit** keeps the corner you struck for the whole note.
+- **Slide** blends between corners as your finger moves. The middle of the pad changes nothing.
+- MPE must also be on for the track, because that is how the MPC sends the finger's position to a plugin.
+- While it is on, moving sideways picks a corner instead of bending the pitch.
+- It is off by default. On other MPCs leave it off, and Alloy plays as before.
+
+**Not yet confirmed on hardware:** which direction each pad movement reports. The line under the pad picture shows what the MPC is sending.
 
 ## Your own sounds
 
@@ -70,6 +85,7 @@ Screens are rendered on a computer and may look slightly different on the MPC.
 
 ## Changes
 
+- **1.3** Corners of the MPCe pads, on their own page with an on/off switch. The matrix is now drawn as patch cables.
 - **1.2** Modulation matrix, second LFO, four new presets.
 - **1.1** Wood-and-leaf and chrome-and-neon knobs, faders and switches.
 - **1.0** First version.
@@ -83,7 +99,9 @@ Screens are rendered on a computer and may look slightly different on the MPC.
 | --- | --- |
 | `src/` | The plugin: `Alloy.cpp` (voices, morph, matrix, MPE), `sampler.h`, `engines.h`, `fx.h`, `arp.h`, `params.h`, `presets.h` |
 | `tools/art.py`, `tools/controls.py` | Draw the pages, knobs, faders and switches |
-| `tools/finish_skin.py` | Adds the touch pad, side B controls and second matrix page |
+| `src/mpce_pads.h` | Turns MPE movement into four pad corners. Has no other dependencies, so other plugins can use it |
+| `tools/pads_art.py` | Draws the pad page and the patch cables |
+| `tools/finish_skin.py` | Adds the touch pad, side B controls, cable matrix and pad labels |
 | `tools/make_sources.py` | Rebuilds the 12 factory sounds |
 | `tests/test_alloy.cpp` | Behaviour tests |
 

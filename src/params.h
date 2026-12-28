@@ -21,12 +21,22 @@ enum P
     pMSrc, pMDst = pMSrc + 8, pMAmt = pMDst + 8, pMDepth = pMAmt + 8, pLfo2Shape, pLfo2Rate, pLfo2Sync,
     kNumOwn
 };
+// 1.3: the MPCe pad page. These come after the MPE parameters, so nothing older moves: index = padBase + one of these.
+enum PadP { ppOn, ppStyle, ppDst, ppAmt = ppDst + 4, ppCorner = ppAmt + 4, ppX, ppY, ppPress, kNumPadP };
+enum PadShow { psOff, psReady, psTL, psTR, psLL, psLR };
 enum LinkT { lOff, lCutA, lCutB, lShapeA, lShapeB, lPitchA, lPitchB, lLevelA, lLevelB, lFxA, lFxB, lLfoDepth, lLfoRate, lDelay, lReverb, lStartA, lStartB, kNumLink };
 
 constexpr int kRows = 8;
 enum MSrc { mOff, mLfo1, mLfo2, mModEnv, mEnvA, mEnvB, mVel, mKey, mRandom, mAlt, mPress, mSlide, mWheel, kNumMSrc };
 enum MDst { dOff, dMor, dCol, dPitch, dPitA, dPitB, dCutA, dCutB, dResA, dResB, dShaA, dShaB, dLevA, dLevB, dPanA, dPanB, dStaA, dStaB,
             dFxA, dFxB, dDly, dRev, dL1Rate, dL1Depth, dL2Rate, kNumMDst };
+
+inline const std::vector<std::string>& destNames()
+{
+    static const std::vector<std::string> d = {"Off", "Morph", "Color", "Pitch", "A Pitch", "B Pitch", "A Cutoff", "B Cutoff", "A Reso", "B Reso", "A Shape", "B Shape",
+        "A Level", "B Level", "A Pan", "B Pan", "A Start", "B Start", "FX A", "FX B", "Delay", "Reverb", "LFO 1 Rate", "LFO 1 Depth", "LFO 2 Rate"};
+    return d;
+}
 
 inline void addAll(mpc::Plugin& p)
 {
@@ -98,8 +108,7 @@ inline void addAll(mpc::Plugin& p)
     p.addParam(floatParam("revsize", "Rev Size", 0, 100, 50, "%", 0));
     p.addParam(floatParam("revtone", "Rev Tone", 0, 100, 60, "%", 0));
     const std::vector<std::string> src = {"Off", "LFO 1", "LFO 2", "Mod Env", "A Envelope", "B Envelope", "Velocity", "Key", "Random", "Alternate", "Pressure", "Slide", "Mod Wheel"};
-    const std::vector<std::string> dst = {"Off", "Morph", "Color", "Pitch", "A Pitch", "B Pitch", "A Cutoff", "B Cutoff", "A Reso", "B Reso", "A Shape", "B Shape",
-        "A Level", "B Level", "A Pan", "B Pan", "A Start", "B Start", "FX A", "FX B", "Delay", "Reverb", "LFO 1 Rate", "LFO 1 Depth", "LFO 2 Rate"};
+    const std::vector<std::string>& dst = destNames();
     for (int k = 0; k < kRows; ++k) { const std::string d = std::to_string(k + 1); p.addParam(choiceParam(("ms" + d).c_str(), ("Mod " + d + " Source").c_str(), src, 0)); }
     for (int k = 0; k < kRows; ++k) { const std::string d = std::to_string(k + 1); p.addParam(choiceParam(("md" + d).c_str(), ("Mod " + d + " Dest").c_str(), dst, 0)); }
     for (int k = 0; k < kRows; ++k) { const std::string d = std::to_string(k + 1); p.addParam(floatParam(("ma" + d).c_str(), ("Mod " + d + " Amount").c_str(), -100, 100, 0, "%", 0)); }
@@ -107,5 +116,22 @@ inline void addAll(mpc::Plugin& p)
     p.addParam(choiceParam("lfo2sh", "LFO 2 Shape", dsp::LFO::shapeNames(), 1));
     p.addParam(logParam("lfo2rate", "LFO 2 Rate", 0.03f, 20, 2, "Hz", 2));
     p.addParam(choiceParam("lfo2sync", "LFO 2 Sync", sync, 0));
+}
+inline int addPads(mpc::Plugin& p)      // call after enableMpe(); returns padBase
+{
+    using namespace mpc;
+    const int base = p.addParam(boolParam("pad_on", "MPCe Pads", false));
+    p.addParam(choiceParam("pad_style", "Pad Style", {"Hit", "Slide"}, 0));
+    const char* id[4] = {"tl", "tr", "ll", "lr"}; const char* nm[4] = {"Top Left", "Top Right", "Low Left", "Low Right"};
+    const int to[4] = {dCol, dRev, dMor, dMor}; const float by[4] = {60, 70, -100, 100};
+    for (int c = 0; c < 4; ++c) p.addParam(choiceParam((std::string("pad_d_") + id[c]).c_str(), nm[c], destNames(), to[c]));
+    for (int c = 0; c < 4; ++c) p.addParam(floatParam((std::string("pad_a_") + id[c]).c_str(), (std::string(nm[c]) + " Amt").c_str(), -100, 100, by[c], "%", 0));
+    // what the pads are doing, for the screen only
+    auto show = [&](Param q) { q.automatable = false; p.addParam(q); };
+    show(choiceParam("pad_corner", "Pad Corner", {"Off", "Ready", "Top Left", "Top Right", "Low Left", "Low Right"}, 0));
+    show(floatParam("pad_x", "Pad X", -100, 100, 0, "", 0));
+    show(floatParam("pad_y", "Pad Y", -100, 100, 0, "%", 0));
+    show(floatParam("pad_press", "Pad Press", 0, 100, 0, "%", 0));
+    return base;
 }
 } // namespace alloy

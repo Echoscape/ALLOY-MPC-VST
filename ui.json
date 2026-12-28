@@ -647,6 +647,73 @@
      "widget": "knob"
     }
    ]
+  },
+  {
+   "name": "PADS",
+   "background": "page_pads.png",
+   "art": [
+    {
+     "image": "pad_corners.png",
+     "x": 343,
+     "y": 45,
+     "w": 598,
+     "h": 408,
+     "param": "Pad Corner",
+     "frames": 6
+    }
+   ],
+   "controls": [
+    {
+     "param": "Top Left",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Top Right",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Top Left Amt",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Top Right Amt",
+     "widget": "knob"
+    },
+    {
+     "param": "Low Left",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Low Right",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Low Left Amt",
+     "widget": "knob"
+    },
+    {
+     "param": "MPCe Pads",
+     "widget": "switch"
+    },
+    {
+     "param": "Pad Style",
+     "widget": "switch"
+    },
+    {
+     "param": "Low Right Amt",
+     "widget": "knob"
+    }
+   ]
   }
  ]
 }

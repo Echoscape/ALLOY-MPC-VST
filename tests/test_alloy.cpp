@@ -114,6 +114,24 @@ int main()
         bool fin = true; float pk = 0; for (int d = 1; d < kNumMDst; ++d) for (int s = 1; s < kNumMSrc; ++s) { Rig r; r.set(pMorph, 50); r.set(pFxA, 30); row(r, 0, s, d, (d + s) & 1 ? 100 : -100); row(r, 1, mLfo2, d, 100); r.apply(); r.on(60, 110); r.on(72, 60); r.q.push_back(mpc::MidiEvent::cc(0, 1, 100)); Buf x = r.run(.12); for (float v : x.l) if (!(v == v)) fin = false; pk = std::max(pk, peak(x)); } CHECK(fin && pk < 1, "matrix: all %d source and destination pairs are stable", (kNumMSrc - 1) * (kNumMDst - 1));
         { Rig r; r.a.setProgram(32); r.a.setProgram(0); bool z = true; for (int k = 0; k < 8; ++k) z = z && r.a.getInt(pMSrc + k) == 0; CHECK(z, "loading an older preset clears the matrix"); }
     }
+    {   // MPCe pad corners
+        const int P = Rig().a.pad_, bendCh = 2;
+        auto at = [&](Rig& r, int ch, float bend, int cc) { const int b = (int)(8192 + bend * 8191); mpc::MidiEvent e; e.size = 3; e.data[0] = (uint8_t)(0xE0 | ch); e.data[1] = (uint8_t)(b & 127); e.data[2] = (uint8_t)(b >> 7); r.q.push_back(e); r.q.push_back(mpc::MidiEvent::cc(ch, 74, cc)); };
+        auto base = [&](Rig& r, int style) { r.dry(); r.set(pMorph, 50); r.set(pA + sSound, Pulse); r.set(pB + sLevel, 0); r.set(P + ppOn, 1); r.set(P + ppStyle, style); for (int k = 0; k < 4; ++k) r.set(P + ppDst + k, dOff); };
+        auto level = [&](int style, float bend, int cc, int corner) { Rig r; base(r, style); r.set(P + ppDst + corner, dLevA); r.set(P + ppAmt + corner, -100); r.apply(); at(r, bendCh, bend, cc); r.on(60, 100, bendCh); return db(rms(r.run(.5).l, 4000)); };
+        const float bx[4] = {-.5f, .5f, -.5f, .5f}; const int cy[4] = {127, 127, 0, 0}; bool own = true, others = true;
+        const double full = level(0, 0, 64, 0);
+        for (int hit = 0; hit < 4; ++hit) for (int c = 0; c < 4; ++c) { const double l = level(0, bx[hit], cy[hit], c); if (hit == c) own = own && l < full - 40; else others = others && std::fabs(l - full) < .5; }
+        CHECK(own && others, "pads: each corner moves its own setting and no other");
+        { Rig r; base(r, 0); r.set(P + ppDst, dLevA); r.set(P + ppAmt, -100); r.apply(); r.on(60); CHECK(std::fabs(db(rms(r.run(.5).l, 4000)) - full) < .5, "pads: a pad without position plays the plain sound"); }
+        { Rig a, b; base(a, 0); base(b, 0); b.set(P + ppOn, 0); a.apply(); b.apply(); at(a, bendCh, .5f, 127); a.on(60, 100, bendCh); b.on(60); CHECK(std::fabs(pitchOf(a.run(1).l, 6000) - pitchOf(b.run(1).l, 6000)) < .05, "pads: left-right does not bend the note"); }
+        { Rig r; base(r, 0); r.set(P + ppDst + 1, dLevA); r.set(P + ppAmt + 1, -100); r.apply(); at(r, bendCh, .5f, 127); r.on(60, 100, bendCh); r.run(.2); at(r, bendCh, -.5f, 0); CHECK(db(rms(r.run(.3).l, 4000)) < full - 40, "pads: Hit keeps the corner that was struck"); }
+        { Rig r; base(r, 1); r.set(P + ppDst + 1, dLevA); r.set(P + ppAmt + 1, -100); r.apply(); at(r, bendCh, .5f, 127); r.on(60, 100, bendCh); const double in = db(rms(r.run(.3).l, 4000)); at(r, bendCh, -.5f, 0); const double out = db(rms(r.run(.4).l, 6000)); CHECK(in < full - 40 && std::fabs(out - full) < 1.5, "pads: Slide follows the finger to another corner (%.1f, %.1f)", in, out); }
+        { Rig r; base(r, 0); r.set(P + ppDst + 1, dLevA); r.set(P + ppAmt + 1, -100); r.apply(); r.on(60, 100, bendCh); r.run(.02); at(r, bendCh, .5f, 127); CHECK(db(rms(r.run(.5).l, 6000)) < full - 40, "pads: a position that arrives after the note still counts"); }
+        { Rig r; base(r, 0); r.apply(); at(r, bendCh, .5f, 0); r.on(60, 100, bendCh); r.run(.05); std::this_thread::sleep_for(std::chrono::milliseconds(120)); const bool lit = r.a.getInt(P + ppCorner) == psLR; r.set(P + ppOn, 0); r.run(.05); std::this_thread::sleep_for(std::chrono::milliseconds(120)); CHECK(lit && r.a.getInt(P + ppCorner) == psOff, "pads: the screen shows the corner, and Off when switched off"); }
+        { Rig r; base(r, 0); r.set(pArpOn, 1); r.apply(); at(r, bendCh, .5f, 127); r.on(60, 100, bendCh); r.run(1); r.off(60, bendCh); r.run(1); CHECK(rms(r.run(.5).l) < 1e-4, "pads: no stuck notes with the arp"); }
+        { Rig r; r.a.setProgram(5); CHECK(r.a.getInt(P + ppOn) == 0, "pads: off until switched on"); }
+    }
     {   // every preset, every arp pattern
         Rig r; double lo = 0, hi = -99; string bad; for (int p = 0; p < 36; ++p) { r.a.setProgram(p); r.apply(); r.on(60); r.on(64); r.on(67); Buf b = r.run(3); r.off(60); r.off(64); r.off(67); double l = -99; for (size_t w = 0; w + 17640 < b.l.size(); w += 4410) l = std::max(l, db(rms(b.l, w, w + 17640))); float pk = peak(b); lo = std::min(lo, l); hi = std::max(hi, l); printf("      %-16s rms %6.1f  peak %5.1f dB\n", r.a.programName(p), l, db(pk)); if (l < -24 || l > -11 || pk > .995 || !(pk == pk)) bad += string(r.a.programName(p)) + " "; }
         CHECK(bad.empty(), "all 36 presets sound and are level (loudest 0.4 s %.1f to %.1f) %s", lo, hi, bad.c_str()); }
