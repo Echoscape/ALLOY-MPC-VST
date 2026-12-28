@@ -61,7 +61,7 @@ For the MPC Live III and MPC XL. On the **PADS** page, turn **MPCe Pads** on and
 - While it is on, moving sideways picks a corner instead of bending the pitch.
 - It is off by default. On other MPCs leave it off, and Alloy plays as before.
 
-**Not yet confirmed on hardware:** which direction each pad movement reports. The line under the pad picture shows what the MPC is sending.
+The page lights the corner you are holding, and the line under the pad picture shows what the MPC is sending. If the wrong corner lights up, please [report it](../../issues).
 
 ## Your own sounds
 
