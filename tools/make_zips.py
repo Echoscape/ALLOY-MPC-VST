@@ -40,6 +40,6 @@ for g,(arch,drop,who) in G.items():
         z.writestr('INSTALL.txt',HOW.format(g=g,who=who,n=N)); z.write(os.path.join(P,'CREDITS.txt'),'CREDITS.txt'); z.write(os.path.join(P,'CREDITS.txt'),N+'/CREDITS.txt')
 with zipfile.ZipFile(os.path.join(O,'Alloy-1.3-source.zip'),'w',zipfile.ZIP_DEFLATED) as z:
     for r,ds,fs in os.walk(P):
-        ds[:]=[d for d in ds if d not in('build','dist','.git','__pycache__')]
+        ds[:]=[d for d in ds if d not in('build','dist','releases','.git','__pycache__')]
         for f in fs: z.write(os.path.join(r,f),os.path.join('Alloy',os.path.relpath(os.path.join(r,f),P)))
 for f in sorted(os.listdir(O)): print(f,'%.1f MB'%(os.path.getsize(os.path.join(O,f))/1e6))
