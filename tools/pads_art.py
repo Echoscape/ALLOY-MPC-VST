@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Draws the MPCe pad page and the cable matrix (1.3), in the same wood and neon as tools/art.py."""
+"""Draws the MPCe pad page and the cable matrix (1.3), in the same look as tools/art.py."""
 import math, os
 from PIL import Image, ImageDraw, ImageFilter
 import art as G
-from art import A, LEAF, GOLD, PINK, CYAN, VIO, W, H, OUT, C
+from art import A, SIDE_A, SIDE_B, ACC1, ACC2, UP, DOWN, W, H, OUT, C
 CREAM='fff4efe2'
-CORNER=[LEAF,CYAN,GOLD,PINK]                                    # top left, top right, low left, low right
+CORNER=[SIDE_A,ACC2,ACC1,SIDE_B]                                    # top left, top right, low left, low right
 PAD=(343,45,598,408); FACE=(0,0,598,356)                        # the picture on the page, and the pad face inside it
 # the cable page: two columns of four rows; finish_skin.py places the controls with the same numbers
 ROW_X=[13,649]; ROW_Y=[38,186,334,482]; ROW_W,ROW_H=618,138; ICON=84; CABLE=(360,60); NCABLE=41
 SRC=['Off','LFO 1','LFO 2','Mod Env','A Envelope','B Envelope','Velocity','Key','Random','Alternate','Pressure','Slide','Mod Wheel']
 
 def pads_page():
-    im=G.split(29); G.vine(im,[(-10,24),(150,34),(330,12),(500,28)],31,.9); G.shards(im,(820,0,1280,34),22,33); G.titlebar(im,0)
-    G.panels(im,[(C(0),'LEFT CORNERS',LEAF,'a'),(A.span_rect(1,2,0,2),'MPCe PAD',CREAM,'p'),(A.span_rect(1,1,3,3),None,GOLD,'a'),(A.span_rect(2,2,3,3),None,CYAN,'b'),(C(3),'RIGHT CORNERS',PINK,'b')])
+    im=G.background(29); G.ornament(im,[(-10,24),(150,34),(330,12),(500,28)],31,.9); G.edge(im,(820,0,1280,34),22,33); G.titlebar(im,0)
+    G.panels(im,[(C(0),'LEFT CORNERS',SIDE_A,'a'),(A.span_rect(1,2,0,2),'MPCe PAD',CREAM,'p'),(A.span_rect(1,1,3,3),None,ACC1,'a'),(A.span_rect(2,2,3,3),None,ACC2,'b'),(C(3),'RIGHT CORNERS',SIDE_B,'b')])
     im.save(os.path.join(OUT,'page_pads.png'))
 def pad_frame(state):
     """state 0 off, 1 ready, 2..5 a corner is held"""
@@ -31,8 +31,8 @@ def pad_frame(state):
     return c.image().convert('RGB')
 
 def matrix_page():
-    im=G.split(47); G.vine(im,[(-10,20),(150,30),(330,8),(500,24)],47,.9); G.shards(im,(820,0,1280,30),20,49); G.titlebar(im,0)
-    rows=[((x,y,ROW_W,ROW_H),None,GOLD if x<100 else VIO,'a' if x<100 else 'b') for x in ROW_X for y in ROW_Y]; G.panels(im,rows); k=A.Canvas(W,H)
+    im=G.background(47); G.ornament(im,[(-10,20),(150,30),(330,8),(500,24)],47,.9); G.edge(im,(820,0,1280,30),20,49); G.titlebar(im,0)
+    rows=[((x,y,ROW_W,ROW_H),None,SIDE_A if x<100 else SIDE_B,'a' if x<100 else 'b') for x in ROW_X for y in ROW_Y]; G.panels(im,rows); k=A.Canvas(W,H)
     for x in ROW_X:
         for t,dx,an in(('FROM',12+ICON/2,'ma'),('HOW MUCH  (drag the cable)',ROW_W/2,'ma'),('TO',ROW_W-12-ICON/2,'ma')): k.text(t,x+dx,9,18,CREAM,'SemiBold',an,spacing=1)
         for y in ROW_Y:                                          # an empty socket at each end, and a dotted line for a cable that is not plugged in
@@ -59,12 +59,12 @@ def src_strip():
        lambda c,x,y,q:(curve(c,env(.12,.25,.55),q,x,y-6,46,24),c.text('A',x,y+22,19,q,'Bold','mm')),lambda c,x,y,q:(curve(c,env(.12,.25,.55),q,x,y-6,46,24),c.text('B',x,y+22,19,q,'Bold','mm')),
        bars,keys,dice,alt,press,slide,wheel]
     assert len(I)==len(SRC)
-    A.film_strip([badge('ff8a8578' if i==0 else LEAF,d,i==0) for i,d in enumerate(I)],os.path.join(OUT,'src_icons.png'))
+    A.film_strip([badge('ff8a8578' if i==0 else SIDE_A,d,i==0) for i,d in enumerate(I)],os.path.join(OUT,'src_icons.png'))
 def dst_strip():
     names=[('+',None),('MORPH',None),('COLOR',None),('PITCH',None)]+[(n,s) for n in('PITCH','CUTOFF','RESO','SHAPE','LEVEL','PAN','START') for s in'AB']+[('FX','A'),('FX','B'),('DELAY',None),('REVERB',None),('LFO 1','RATE'),('LFO 1','DEPTH'),('LFO 2','RATE')]
     assert len(names)==25; fr=[]
     for i,(n,s) in enumerate(names):
-        col='ff8a8578' if i==0 else LEAF if s=='A' else PINK if s=='B' else CYAN
+        col='ff8a8578' if i==0 else SIDE_A if s=='A' else SIDE_B if s=='B' else ACC2
         def d(c,x,y,q,n=n,s=s,i=i):
             if i==0: c.line([(x-12,y),(x+12,y)],q,4); c.line([(x,y-12),(x,y+12)],q,4)
             elif s in('A','B'): c.text(s,x,y-11,34,col,'Bold','mm'); c.text(n,x,y+21,16,q,'Bold','mm')
@@ -73,10 +73,10 @@ def dst_strip():
         fr.append(badge(col,d,i==0))
     A.film_strip(fr,os.path.join(OUT,'dst_icons.png'))
 def cable_strip():
-    """thicker and brighter with more amount: gold pushes up, violet pulls down, a thin grey wire does nothing"""
+    """thicker and brighter with more amount: one colour pushes up, the other pulls down, a thin grey wire does nothing"""
     w,h=CABLE; fr=[]
     for i in range(NCABLE):
-        a=(i-(NCABLE-1)/2)/((NCABLE-1)/2); m=abs(a); up=a>=0; col='ff8a8578' if m<.02 else GOLD if up else VIO; c=A.Canvas(w,h)
+        a=(i-(NCABLE-1)/2)/((NCABLE-1)/2); m=abs(a); up=a>=0; col='ff8a8578' if m<.02 else UP if up else DOWN; c=A.Canvas(w,h)
         sag=(1 if up else -1)*-5*m; P=[(10+(w-20)*t/60,h/2+sag*math.sin(math.pi*t/60)) for t in range(61)]
         c.line(P,'ff000000',5+11*m); c.line(P,col,2.5+9*m,glow=0 if m<.02 else 4+3*m); c.line(P,'90ffffff',.8+1.6*m)
         for q in(P[0],P[-1]): c.dot(q[0],q[1],7.5,'ff17141c'); c.dot(q[0],q[1],5,col)

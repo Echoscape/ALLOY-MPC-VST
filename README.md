@@ -38,7 +38,7 @@ Updating? If you added WAVs to `Content/My Sounds`, save them first and put them
 
 ![Modulation matrix](images/matrix.png)
 
-Pick where the movement comes **from** on the left and where it goes **to** on the right, and a cable joins them. Drag along the cable to set how much, from -100 to 100 %: gold pushes up, violet pulls down, and a thicker cable does more. Press the MATRIX key again for the same rows as knobs, with Matrix Depth and LFO 2.
+Pick where the movement comes **from** on the left and where it goes **to** on the right, and a cable joins them. Drag along the cable to set how much, from -100 to 100 %: pink pushes up, cyan pulls down, and a thicker cable does more. Press the MATRIX key again for the same rows as knobs, with Matrix Depth and LFO 2.
 
 | Sources | Destinations |
 | --- | --- |
@@ -85,7 +85,7 @@ Screens are rendered on a computer and may look slightly different on the MPC.
 
 ## Changes
 
-- **1.3** Corners of the MPCe pads, on their own page with an on/off switch. The matrix is now drawn as patch cables.
+- **1.3** Corners of the MPCe pads, on their own page with an on/off switch. The matrix is now drawn as patch cables. One color scheme throughout: cyan, violet and pink.
 - **1.2** Modulation matrix, second LFO, four new presets.
 - **1.1** Wood-and-leaf and chrome-and-neon knobs, faders and switches.
 - **1.0** First version.
@@ -98,7 +98,7 @@ Screens are rendered on a computer and may look slightly different on the MPC.
 | Path | What it is |
 | --- | --- |
 | `src/` | The plugin: `Alloy.cpp` (voices, morph, matrix, MPE), `sampler.h`, `engines.h`, `fx.h`, `arp.h`, `params.h`, `presets.h` |
-| `tools/art.py`, `tools/controls.py` | Draw the pages, knobs, faders and switches |
+| `tools/art.py`, `tools/controls.py` | Draw the pages, knobs, faders and switches. `ALLOY_LOOK=wood` draws a wood-and-leaf version instead |
 | `src/mpce_pads.h` | Turns MPE movement into four pad corners. Has no other dependencies, so other plugins can use it |
 | `tools/pads_art.py` | Draws the pad page and the patch cables |
 | `tools/finish_skin.py` | Adds the touch pad, side B controls, cable matrix and pad labels |

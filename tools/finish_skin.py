@@ -3,10 +3,12 @@
 import copy, json, os, shutil, subprocess, sys
 P=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); SDK=os.path.join(P,'..','..'); S=os.path.join(P,'build','ECHOSCAPE - VST - Alloy','Plugin Skins')
 CTL=os.path.join(P,'assets_controls')                    # drawn by tools/controls.py
+sys.path.insert(0,os.path.join(P,'tools'))
+from art import NEON
 have={}
 for n in ('knob_uni','knob_bi','fader_h_uni','toggle_on','toggle_off'):
     if os.path.exists(os.path.join(S,n+'.png')):
-        shutil.copy(os.path.join(CTL,n+'.png'),S); shutil.copy(os.path.join(CTL,n+'_b.png'),S); have[n+'.png']=n+'_b.png'
+        src=os.path.join(CTL,n+('_b.png' if NEON else '.png')); shutil.copy(src,os.path.join(S,n+'.png')); shutil.copy(src,os.path.join(S,n+'_b.png')); have[n+'.png']=n+'_b.png'
 f=os.path.join(S,'TUI.json'); T=json.load(open(f)); page=T['pageData']; defs=page['componentDefinitions']['localComponentDefinitions']
 def swap(o): return {k:swap(v) for k,v in o.items()} if isinstance(o,dict) else [swap(v) for v in o] if isinstance(o,list) else have.get(o,o) if isinstance(o,str) else o
 def grow(o):            # Alloy's knobs are 104 px, the kit's are 90: same centre, wherever a knob strip is shown
@@ -33,8 +35,7 @@ for t in page['tabs']:
           "bounds":{"version":1,"acceptsHWFocus":"No","showWhenDataModelInvalid":"Hide","whenVisible":"Always","boundsType":"Absolute","bounds":"663 45 598 559"}})
     if t['tabName']=='MATRIX 2': t.update(tabName='MATRIX',fnKeyIndex=t['fnKeyIndex']-1,fnKeySubIndex=1)       # rows 5-8: press MATRIX again
 # ---- 1.3: the cable matrix is the first MATRIX page, the knob pages follow it; PADS gets its live labels ------------
-sys.path.insert(0,os.path.join(P,'tools'))
-from pads_art import ROW_X,ROW_Y,ROW_W,ICON,CABLE,NCABLE,CORNER,PAD,FACE
+from pads_art import ROW_X,ROW_Y,ROW_W,ICON,CABLE,NCABLE,CORNER,PAD,FACE,UP
 for n_ in('page_cables','src_icons','dst_icons','cable'): shutil.copy(os.path.join(P,'assets',n_+'.png'),S)
 params=json.load(open(os.path.join(P,'build','params.json'))); params=params.get('params',params) if isinstance(params,dict) else params
 ID={p['name']:i for i,p in enumerate(params)}
@@ -59,7 +60,7 @@ for r in range(8):
     x=ROW_X[r//4]; y=ROW_Y[r%4]; s_,d_,a_=(ID['Mod %d %s'%(r+1,q)] for q in('Source','Dest','Amount')); use=lambda t:{"version":1,"handleName":"Data"}
     L.append(item('Mod %d Source'%(r+1),'cableFrom',use(0),bounds(x+12,y+10,ICON,ICON,'Yes'),s_)); L.append(item('Mod %d Amount'%(r+1),'cableAmount',use(0),bounds(x+(ROW_W-CABLE[0])//2,y+12,CABLE[0],CABLE[1]+20,'Yes',(s_,d_)),a_))
     L.append(item('Mod %d Dest'%(r+1),'cableTo',use(0),bounds(x+ROW_W-12-ICON,y+10,ICON,ICON,'Yes'),d_))
-    L.append(label('from text',bounds(x+2,y+97,104,34),24,'fff4efe2',s_)); L.append(label('to text',bounds(x+ROW_W-106,y+97,104,34),24,'fff4efe2',d_)); L.append(label('amount text',bounds(x+ROW_W//2-70,y+97,140,34,hide=(s_,d_)),28,'ffffc76b',a_))
+    L.append(label('from text',bounds(x+2,y+97,104,34),24,'fff4efe2',s_)); L.append(label('to text',bounds(x+ROW_W-106,y+97,104,34),24,'fff4efe2',d_)); L.append(label('amount text',bounds(x+ROW_W//2-70,y+97,140,34,hide=(s_,d_)),28,UP,a_))
 cab['qlinkBoundsData']=['%d %d %d %d'%b for x in ROW_X for b in((x-4,42,116,577),(x+123,42,495,577))]
 for t in tabs[mi:]:
     if t['tabName']=='MATRIX': t['fnKeySubIndex']+=1

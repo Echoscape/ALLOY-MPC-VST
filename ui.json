@@ -1,12 +1,12 @@
 {
  "kit": {
   "theme": "lime",
-  "accent": "ff8fd66a"
+  "accent": "ffff5fd2"
  },
  "qlinkGroups": "columns",
  "style": {
   "background": "ff0b0d10",
-  "accent": "ffffc76b",
+  "accent": "ff55e6ff",
   "text": "fff4efe2",
   "muted": "ffb9b4a4"
  },
