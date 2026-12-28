@@ -8,12 +8,12 @@
 
 ## Download
 
-Get the zip for your MPC from **[Releases](../../releases)**:
+Get the zip for your MPC:
 
 | File | For |
 | --- | --- |
-| `Alloy-1.3-MPC-Gen2.zip` | MPC Live III, XL, One Gen 2, Key 37 Gen 2 |
-| `Alloy-1.3-MPC-Gen1.zip` | MPC X, X SE, Live, Live II, One, One+, Key 61, Key 37, Force |
+| [Alloy-1.3-MPC-Gen2.zip](releases/Alloy-1.3-MPC-Gen2.zip) | MPC Live III, XL, One Gen 2, Key 37 Gen 2 |
+| [Alloy-1.3-MPC-Gen1.zip](releases/Alloy-1.3-MPC-Gen1.zip) | MPC X, X SE, Live, Live II, One, One+, Key 61, Key 37, Force |
 
 ## Install
 
